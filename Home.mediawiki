@@ -1,16 +1,16 @@
 ==Intro==
-Easily automate the cleanup of old files in a Plex library.
+Easily automate the cleanup of old files in select Plex libraries.
 
 ===Why would you delete content?===
 If you have an IP camera that saves videos to your Plex server, you probably don't want it to write continuously until the drive is full.
 
-===Why not just use `cron` and `find` to delete old files?===
-If you're using Plex to watch recordings, it's very convenient to use the Plex client to rate the videos with stars.  Plus Plex remembers which ones you've watched.  Both of those are factors this tool can use when deciding which files to delete.
+===Why not just use <tt>cron</tt> and <tt>find</tt> to delete old files?===
+If you're using Plex to watch recordings, it's very convenient to use the Plex client to rate the videos with stars.  Plex also remembers which ones you've watched.  Both of those are factors this tool can use when deciding which files to delete.
 
 ==Requirements==
 So far, it's only been tested on Linux, running on the same machine as the Plex Media Server.
 
-It uses a couple Perl modules, of note, [http://search.cpan.org/~mlehmann/AnyEvent-HTTP-2.22/HTTP.pm AnyEvent::HTTP] isn't packaged for ArchLinux, but can be installed from CPAN:<br>
+It uses a couple Perl modules, of note is [http://search.cpan.org/~mlehmann/AnyEvent-HTTP-2.22/HTTP.pm AnyEvent::HTTP], which isn't packaged for ArchLinux, but can be installed from CPAN:<br>
 : <tt>sudo cpan</tt>
 : <tt>install AnyEvent::HTTP</tt>
 
@@ -29,6 +29,8 @@ When run from a terminal, it runs in test mode (only reporting what it would do,
 It detects terminal mode by checking if STDIN is a tty.  So if you want to run in live mode from a terminal, just add <tt>&lt;/dev/null</tt> to the command line.
 
 There are no required arguments, but without a config file, there's nothing for it to do.
+
+By default, it prints out summary information on the cleanup of each library.  Adding add <tt>-v</tt>, it will print out each file name as it deletes them.  Adding a second <tt>-v</tt>, it will also print out the files it's not deleting and some metadata about each.
 
 ==Configuration==
 A configuration file is required so it knows what libraries you want it to cleanup.  The default location is <tt>$HOME/.config/plex-cleanup.pl</tt>, but that can be overridden on the command line with the <tt>-c</tt> argument.
@@ -77,12 +79,12 @@ The default units for age is in seconds.  You may append a suffix of: <tt>second
 You cannot give multiple units ("1d 12h" doesn't work), but "1.5 days" does.
 
 ====size====
-The default units for size is in bytes.  You may append a single-letter suffix indicating an SI unit: K, M, G, T, P, E, Z, Y (in case you have a media library larger than the sum of all current digital storage).  Where K == 1024 bytes, etc.
+The default units for size is in bytes.  You may append a single-letter suffix indicating an SI unit: K, M, G, T, P, E, Z, Y (in case you have a media library larger than the sum of all current digital storage).  Where 1K == 1024 bytes, etc.
 
-When cleaning up by size or count, files are ordered by Plex rating (stars you've given), then by age.  If you never click on a rating, that's the same as cinching your rating to zero stars.  So the first files to be deleted will be the oldest unrated videos.
+When cleaning up by size or count, files are ordered by Plex rating (stars you've given), then by age.  If you never click on a rating, that's the same as setting your rating to zero stars.  So the first files to be deleted will be the oldest of the videos with zero stars.
 
 ====continue_on_error====
-Since a Plex library can comprise multiple directories, is possible that the user running this script has permission to delete some files in a library and not others.  This may even happen by mistake.  If it happens that the older files can't be deleted but the younger ones can, this may result in undesirable behavior.  So by default, if a file can't be deleted (e.g. permission denied or read only filesystem), no further deletes will be attempted in that library.
+Since a Plex library can comprise multiple directories, it's possible that the user running this script has permission to delete some files in a library and not others.  This may even happen by mistake.  If it happens that the older files can't be deleted but the younger ones can, this may result in undesirable behavior.  So by default, if a file can't be deleted (e.g. permission denied or read only filesystem), no further deletes will be attempted in that library.
 
 Since it's also possible that you configured such a scenario intentionally (e.g. moving select files into a root-owned subdirectory to keep them), then you may really want to delete other files.  In this case, add <tt>continue_on_error = True</tt> to the configuration section for that library.
 
@@ -91,4 +93,4 @@ A common, simple config might be:
  [Front camera]
  size = 10G
 
-That will go through the Plex library named <tt>Front camera</tt> and delete files until there are no more than 10 GiB left.  It will start with the files that have a zero star rating and delete the oldest of those first.  If it can't delete one, it will stop cleaning up that library and exit (as there aren't any other libraries listed in the config).
+That will connect to the Plex server on localhost:32400 and go through the library named <tt>Front camera</tt> and delete files until there are no more than 10 GiB left.  It will start with the files that have a zero star rating and delete the oldest of those first.  If it can't delete one, it will stop cleaning up that library and exit (as there aren't any other libraries listed in the config).
