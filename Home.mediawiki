@@ -1,0 +1,39 @@
+==Intro==
+Easily automate the cleanup of old files in a Plex library.
+
+===Why would you delete content?===
+If you have an IP camera that saves videos to your Plex server, you probably don't want it to write continuously until the drive is full.
+
+===Why not just use `cron` and `find` to delete old files?===
+If you're using Plex to watch recordings, it's very convenient to use the Plex client to rate the videos with stars.  Plus Plex remembers which ones you've watched.  Both of those are factors this tool can use when deciding which files to delete.
+
+==Requirements==
+So far, it's only been tested on Linux, running on the same machine as the Plex Media Server.
+
+It uses a couple Perl modules, of note, [http://search.cpan.org/~mlehmann/AnyEvent-HTTP-2.22/HTTP.pm AnyEvent::HTTP] isn't packaged for ArchLinux, but can be installed from CPAN:<br>
+: <tt>sudo cpan</tt>
+: <tt>install AnyEvent::HTTP</tt>
+
+==Installation==
+# Download plex-cleanup.pl
+# Put it somewhere in your path, perhaps:
+#: <tt>sudo mv plex-cleanup.pl /usr/local/bin/</tt>
+# Make it executable:
+#: <tt>sudo chmod 755 /usr/local/bin/plex-cleanup.pl</tt>
+# Add it to cron as a user that has permission to delete files from the libraries you want cleaned:
+#: <tt>crontab -e</tt>
+
+==Usage==
+When run from a terminal, it runs in test mode (only reporting what it would do, not deleting anything).  When run from cron, it runs in live mode, cleaning up according to the configuration.
+
+It detects terminal mode by checking if STDIN is a tty.  So if you want to run in live mode from a terminal, just add <tt>&lt;/dev/null</tt> to the command line.
+
+There are no required arguments, but without a config file, there's nothing for it to do.
+
+==Configuration==
+A configuration file is required so it knows what libraries you want it to cleanup.  The default location is <tt>$HOME/.config/plex-cleanup.pl</tt>, but that can be overridden on the command line with the <tt>-c</tt> argument.
+
+The config file is INI-style.  With global settings at the top and a section for each library that contains library-specific directives.  See the included config file for an example.
+
+===Global config options===
+===Per-library config options===
