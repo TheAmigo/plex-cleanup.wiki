@@ -33,7 +33,62 @@ There are no required arguments, but without a config file, there's nothing for 
 ==Configuration==
 A configuration file is required so it knows what libraries you want it to cleanup.  The default location is <tt>$HOME/.config/plex-cleanup.pl</tt>, but that can be overridden on the command line with the <tt>-c</tt> argument.
 
-The config file is INI-style.  With global settings at the top and a section for each library that contains library-specific directives.  See the included config file for an example.
+The config file is INI-style.  With global settings at the top and a section for each library that contains library-specific directives.  A sample config file is included.
+
+General config note:
+* It's quite flexible about whitespace in the file.
+* Boolean config settings may be specified as: <tt>y</tt>, <tt>yes</tt>, <tt>t</tt>, <tt>true</tt>,  <tt>on</tt>, or <tt>1</tt> (case insensitively) for True.  All other values are considered False.
 
 ===Global config options===
+All global config settings are optional.
+
+{| class="wikitable"
+| align="center" style="background:#f0f0f0;"| '''Name'''
+| align="center" style="background:#f0f0f0;"| '''Default'''
+| align="center" style="background:#f0f0f0;"| '''Description'''
+|-
+| plexhost || localhost || Hostname or IP address where Plex Media Server is running.
+|-
+| plexport || 32400 || Port name or number on which Plex Media Server is listening.
+|}
+
 ===Per-library config options===
+Library sections must be named the same as the library to which they apply (and are case sensitive).  Each section must have exactly one of the mode directives: <tt>age</tt>, <tt>size</tt>, or <tt>count</tt>.  
+
+{| class="wikitable"
+| align="center" style="background:#f0f0f0;"| '''Name'''
+| align="center" style="background:#f0f0f0;"| '''Default'''
+| align="center" style="background:#f0f0f0;"| '''Description'''
+|-
+| age   || &nbsp; || Delete all files in this library older than this.
+|-
+| size  || &nbsp; || Delete old files from this library until the size of the library is less than this size.
+|-
+| count || &nbsp; || Delete old files from this library until there are no more than this many left.
+|-
+| watched_only || False || Only delete files that Plex has marked as watched.
+|-
+| continue_on_error || False || If a file can't be deleted, keep trying to delete more files from this library.
+|}
+
+====age====
+The default units for age is in seconds.  You may append a suffix of: <tt>seconds</tt>, <tt>minutes</tt>, <tt>hours</tt>, or <tt>days</tt> (singular or plural, or just the first letter).
+
+You cannot give multiple units ("1d 12h" doesn't work), but "1.5 days" does.
+
+====size====
+The default units for size is in bytes.  You may append a single-letter suffix indicating an SI unit: K, M, G, T, P, E, Z, Y (in case you have a media library larger than the sum of all current digital storage).  Where K == 1024 bytes, etc.
+
+When cleaning up by size or count, files are ordered by Plex rating (stars you've given), then by age.  If you never click on a rating, that's the same as cinching your rating to zero stars.  So the first files to be deleted will be the oldest unrated videos.
+
+====continue_on_error====
+Since a Plex library can comprise multiple directories, is possible that the user running this script has permission to delete some files in a library and not others.  This may even happen by mistake.  If it happens that the older files can't be deleted but the younger ones can, this may result in undesirable behavior.  So by default, if a file can't be deleted (e.g. permission denied or read only filesystem), no further deletes will be attempted in that library.
+
+Since it's also possible that you configured such a scenario intentionally (e.g. moving select files into a root-owned subdirectory to keep them), then you may really want to delete other files.  In this case, add <tt>continue_on_error = True</tt> to the configuration section for that library.
+
+===Sample config===
+A common, simple config might be:
+ [Front camera]
+ size = 10G
+
+That will go through the Plex library named <tt>Front camera</tt> and delete files until there are no more than 10 GiB left.  It will start with the files that have a zero star rating and delete the oldest of those first.  If it can't delete one, it will stop cleaning up that library and exit (as there aren't any other libraries listed in the config).
