@@ -33,7 +33,7 @@ There are no required arguments, but without a config file, there's nothing for 
 By default, it prints out summary information on the cleanup of each library.  Adding add <tt>-v</tt>, it will print out each file name as it deletes them.  Adding a second <tt>-v</tt>, it will also print out the files it's not deleting and some metadata about each.
 
 ==Configuration==
-A configuration file is required so it knows what libraries you want it to cleanup.  The default location is <tt>$HOME/.config/plex-cleanup.pl</tt>, but that can be overridden on the command line with the <tt>-c</tt> argument.
+A configuration file is required so it knows what libraries you want it to cleanup.  The default location is <tt>$HOME/.config/plex-cleanup.conf</tt>, but that can be overridden on the command line with the <tt>-c</tt> argument.
 
 The config file is INI-style.  With global settings at the top and a section for each library that contains library-specific directives.  A sample config file is included.
 
